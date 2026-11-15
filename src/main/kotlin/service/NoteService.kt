@@ -19,6 +19,13 @@ class NoteService {
     fun deleteNote(id: Int): Boolean {
         return notes.removeIf { it.id == id }
     }
+    fun readNextBoolean(prompt: String = ""): Boolean {
+        print(prompt)
+        return when (readlnOrNull()?.lowercase()) {
+            "y", "yes", "true" -> true
+            else -> false
+        }
+    }
 
     fun updateNote(id: Int, updated: Note): Boolean {
         val index = notes.indexOfFirst { it.id == id }

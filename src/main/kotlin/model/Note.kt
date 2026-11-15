@@ -8,3 +8,4 @@ data class Note(
     var category: String,
     var isArchived: Boolean
 )
+
