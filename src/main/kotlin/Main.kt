@@ -1,9 +1,8 @@
 import service.NoteService
 import model.Note
-
+import utils.readNextInt
 
 val noteService = NoteService()
-
 
 fun mainMenu(): Int {
     print(""" 
@@ -18,11 +17,10 @@ fun mainMenu(): Int {
          > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
-         > ==>> """.trimMargin(">"))
-    return readlnOrNull()?.toIntOrNull() ?: -1
-
-
+         > """.trimMargin(">"))
+    return readNextInt("==>> ")
 }
+
 
 fun runMenu (){
     var input : Int
@@ -46,7 +44,6 @@ fun listNotes() {
 
 fun main(){
     runMenu()
-
 }
 
 fun addNote(){
@@ -110,6 +107,25 @@ fun updateNote() {
         println("Not found")
     }
 }
+
+fun readNextLine(prompt: String = ""): String {
+    print(prompt)
+    return readln()
+}
+
+fun readNextChar(prompt: String = ""): Char {
+    while (true) {
+        print(prompt)
+        val input = readln().trim()
+
+        if (input.length == 1) {
+            return input[0]
+        }
+
+        println("Please enter exactly one character.")
+    }
+}
+
 
 
 
