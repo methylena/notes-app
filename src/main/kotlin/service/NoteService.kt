@@ -10,10 +10,8 @@ class NoteService {
 
     fun addNote(note: Note) {
         note.id = getId()
-        note.isArchived = false
         notes.add(note)
     }
-
 
     fun getNotes(): List<Note> {
         return notes
@@ -36,6 +34,9 @@ class NoteService {
             return true
         }
         return false
+    }
+    fun findNoteById(id: Int): Note? {
+        return notes.find { it.id == id }
     }
 
 }

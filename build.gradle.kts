@@ -1,5 +1,5 @@
 plugins {
-    kotlin("jvm") version "2.3.21"
+    kotlin("jvm") version "2.4.10"
 }
 
 group = "ie.setu"
@@ -16,6 +16,7 @@ dependencies {
     // Source: https://mvnrepository.com/artifact/org.slf4j/slf4j-simple
     implementation("org.slf4j:slf4j-simple:2.0.18")
 }
+
 
 kotlin {
     jvmToolchain(25)

@@ -20,11 +20,11 @@ class NoteServiceTest {
     @BeforeEach
     fun setUp() {
         note1 = Note(0, "Test1", "Body1", 1, "Work", false)
-        note2 = Note(0, "Test2", "Body2", 2, "Home", true)
-        note3 = Note(0, "Test3", "Body3", 3, "College", false)
-        note4 = Note(0, "Test4", "Body4", 4, "Social", true)
+        note2 = Note(1, "Test2", "Body2", 2, "Home", false)
+        note3 = Note(2, "Test3", "Body3", 3, "College", false)
+        note4 = Note(3, "Test4", "Body4", 4, "Social", true)
         // For use in tests - not added to populated list in SetUp
-        note5 = Note(0, "Test5", "Body5", 5, "Hobbies", true)
+        note5 = Note(4, "Test5", "Body5", 5, "Hobbies", true)
 
         emptyNoteService = NoteService()
         populatedNoteService = NoteService()
@@ -74,10 +74,11 @@ class NoteServiceTest {
             emptyNoteService.addNote(note1)
             emptyNoteService.addNote(note2)
 
-            val retrievedNote1 = emptyNoteService.getNotes()[0]
+            val retrievedNote1 = emptyNoteService.findNoteById(1)
+
             val retrievedNote2 = emptyNoteService.getNotes()[1]
 
-            assertEquals(false, retrievedNote1.isArchived)
+            assertEquals(false, retrievedNote1?.isArchived)
             assertEquals(false, retrievedNote2.isArchived)
         }
 
