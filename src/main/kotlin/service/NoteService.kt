@@ -60,6 +60,17 @@ class NoteService {
 
         return result
     }
+    fun getArchivedNotes(): List<Note> {
+        val result = ArrayList<Note>()
+
+        for (note in notes) {
+            if (note.isArchived) {
+                result.add(note)
+            }
+        }
+
+        return result
+    }
     fun getNotesByCategory(category: String): List<Note> {
         val result = ArrayList<Note>()
 
@@ -71,53 +82,60 @@ class NoteService {
 
         return result
     }
-
-    fun numberOfArchivedNotes(): Int {
-        var count = 0
-
-        for (note in notes) {
-            if (note.isArchived) {
-                count++
-            }
+fun getNotesByPriority(priority: Int): List<Note> {
+    val result = ArrayList<Note>()
+    for (note in notes) {
+        if (note.priority.equals(priority)) {
+            result.add(note)
         }
-
-        return count
-    }
-
-    fun numberOfActiveNotes(): Int {
-        var count = 0
-
-        for (note in notes) {
-            if (!note.isArchived) {
-                count++
-            }
         }
-
-        return count
+    return result
     }
-
-    fun numberOfNotesByCategory(category: String): Int {
-        var count = 0
-
-        for (note in notes) {
-            if (note.category == category) {
-                count++
-            }
-        }
-
-        return count
-    }
-
-    fun numberOfNotesByPriority(priority: Int): Int {
-        var count = 0
-
-        for (note in notes) {
-            if (note.priority == priority) {
-                count++
-            }
-        }
-
-        return count
-    }
-
 }
+//    fun numberOfArchivedNotes(): Int {
+//        var count = 0
+//        for (note in notes) {
+//            if (note.isArchived) {
+//                count++
+//            }
+//        }
+//
+//        return count
+//    }
+
+//    fun numberOfActiveNotes(): Int {
+//        var count = 0
+//
+//        for (note in notes) {
+//            if (!note.isArchived) {
+//                count++
+//            }
+//        }
+//
+//        return count
+//    }
+
+//    fun numberOfNotesByCategory(category: String): Int {
+//        var count = 0
+//
+//        for (note in notes) {
+//            if (note.category == category) {
+//                count++
+//            }
+//        }
+//
+//        return count
+//    }
+
+//    fun numberOfNotesByPriority(priority: Int): Int {
+//        var count = 0
+//
+//        for (note in notes) {
+//            if (note.priority == priority) {
+//                count++
+//            }
+//        }
+//
+//        return count
+//    }
+

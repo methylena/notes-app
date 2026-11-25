@@ -142,7 +142,24 @@ class NoteServiceTest {
         assertEquals(4, activeList.size)
         assertTrue(activeList.none { it.isArchived })
     }
+@Test
+fun `getArchivedNotes returns all the notes that are archived`() {
+    val archiveList = populatedNoteService.getArchivedNotes()
+    assertEquals(0, archiveList.size)
 
+}
+@Test
+fun `getNotesByPriority returns all notes that are prioritized`() {
+    emptyNoteService.addNote(Note(0, "A", "Body A", 1, "Work", false))
+    emptyNoteService.addNote(Note(0, "B", "Body B", 2, "Work", false))
+    emptyNoteService.addNote(Note(0, "C", "Body C", 3, "Work", false))
+
+    assertEquals(3, emptyNoteService.numberOfNotes())
+    val result = emptyNoteService.getNotesByPriority(1)
+
+    assertEquals(1, result.size)
+
+}
     @Test
     fun `getActiveNotes preserves correct count and content`() {
         populatedNoteService.archiveNote(note2.id)
