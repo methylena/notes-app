@@ -91,51 +91,53 @@ fun getNotesByPriority(priority: Int): List<Note> {
         }
     return result
     }
+
+fun numberOfArchivedNotes(): Int {
+    var count = 0
+
+    for (note in notes) {
+        if (note.isArchived) {
+            count++
+        }
+    }
+
+    return count
 }
-//    fun numberOfArchivedNotes(): Int {
-//        var count = 0
-//        for (note in notes) {
-//            if (note.isArchived) {
-//                count++
-//            }
-//        }
-//
-//        return count
-//    }
 
-//    fun numberOfActiveNotes(): Int {
-//        var count = 0
-//
-//        for (note in notes) {
-//            if (!note.isArchived) {
-//                count++
-//            }
-//        }
-//
-//        return count
-//    }
+    fun numberOfActiveNotes(): Int {
+        var count = 0
 
-//    fun numberOfNotesByCategory(category: String): Int {
-//        var count = 0
-//
-//        for (note in notes) {
-//            if (note.category == category) {
-//                count++
-//            }
-//        }
-//
-//        return count
-//    }
+        for (note in notes) {
+            if (!note.isArchived) {
+                count++
+            }
+        }
 
-//    fun numberOfNotesByPriority(priority: Int): Int {
-//        var count = 0
-//
-//        for (note in notes) {
-//            if (note.priority == priority) {
-//                count++
-//            }
-//        }
-//
-//        return count
-//    }
+        return count
+    }
+
+    fun numberOfNotesByCategory(category: String): Int {
+        var count = 0
+
+        for (note in notes) {
+            if (note.category == category) {
+                count++
+            }
+        }
+
+        return count
+    }
+
+    fun numberOfNotesByPriority(priority: Int): Int {
+        var count = 0
+
+        for (note in notes) {
+            if (note.priority == priority) {
+                count++
+            }
+        }
+
+        return count
+    }
+    }
 

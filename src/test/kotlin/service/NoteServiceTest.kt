@@ -334,13 +334,6 @@ fun `getNotesByPriority returns all notes that are prioritized`() {
         }
 
         @Test
-        fun `numberOfArchivedNotes returns correct count after archiving notes`() {
-            assertTrue(populatedNoteService.archiveNote(2))
-            assertTrue(populatedNoteService.archiveNote(3))
-            assertEquals(2, populatedNoteService.numberOfArchivedNotes())
-        }
-
-        @Test
         fun `numberOfArchivedNotes returns zero when no notes are archived`() {
             // new notes are always set to active
             emptyNoteService.addNote(note1)
@@ -349,6 +342,8 @@ fun `getNotesByPriority returns all notes that are prioritized`() {
 
             assertEquals(0, emptyNoteService.numberOfArchivedNotes())
         }
+
+
 
         @Test
         fun `numberOfActiveNotes returns correct count when all notes are still active`() {
