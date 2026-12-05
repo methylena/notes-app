@@ -54,27 +54,17 @@ class NoteService(serializerType: Serializer){
     }
 
     fun numberOfArchivedNotes(): Int {
-        var count = 0
-
-        for (note in notes) {
-            if (note.isArchived) {
-                count++
-            }
-        }
-
-        return count
+        return notes.stream()
+            .filter { note: Note -> note.isArchived }
+            .count()
+            .toInt()
     }
 
     fun numberOfActiveNotes(): Int {
-        var count = 0
-
-        for (note in notes) {
-            if (!note.isArchived) {
-                count++
-            }
-        }
-
-        return count
+        return notes.stream()
+            .filter { note: Note -> !note.isArchived }
+            .count()
+            .toInt()
     }
 
     fun numberOfNotesByCategory(category: String): Int {
@@ -89,35 +79,40 @@ class NoteService(serializerType: Serializer){
         return count
     }
 
+
     fun numberOfNotesByPriority(priority: Int): Int {
-        var count = 0
-
-        for (note in notes) {
-            if (note.priority == priority) {
-                count++
-            }
-        }
-
-        return count
-    }
-
-fun numberOfArchivedNotes(): Int {
-    return notes.stream()
-        .filter{note: Note -> note.isArchived}
-        .count()
-        .toInt()
-}
-
-    fun numberOfActiveNotes(): Int {
         return notes.stream()
-            .filter{note: Note -> !note.isArchived}
+            .filter { note: Note -> note.priority == priority }
             .count()
             .toInt()
     }
 
+    fun getActiveNotes(): List<Note> {
+        val result = ArrayList<Note>()
 
-    fun numberOfNotesByCategory(category: String): Int {
-        var count = 0
+        for (note in notes) {
+            if (!note.isArchived) {
+                result.add(note)
+            }
+        }
+
+        return result
+    }
+
+    fun getArchivedNotes(): List<Note> {
+        val result = ArrayList<Note>()
+
+        for (note in notes) {
+            if (note.isArchived) {
+                result.add(note)
+            }
+        }
+
+        return result
+    }
+
+    fun getNotesByCategory(category: String): List<Note> {
+        val result = ArrayList<Note>()
 
         for (note in notes) {
             if (note.category.equals(category, ignoreCase = true)) {
@@ -128,11 +123,16 @@ fun numberOfArchivedNotes(): Int {
         return result
     }
 
-    fun numberOfNotesByPriority(priority: Int): Int {
-       return notes.stream()
-           .filter{note: Note -> note.priority.equals(priority)}
-           .count()
-           .toInt()
+    fun getNotesByPriority(priority: Int): List<Note> {
+        val result = ArrayList<Note>()
+
+        for (note in notes) {
+            if (note.priority == priority) {
+                result.add(note)
+            }
+        }
+
+        return result
     }
 
     fun load() {
