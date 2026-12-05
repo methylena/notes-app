@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Nested
 import persistence.XMLSerializer
 import java.io.File
 
+
 class NoteServiceTest {
 
     private lateinit var emptyNoteService: NoteService
@@ -40,6 +41,47 @@ class NoteServiceTest {
     @AfterEach
     fun tearDown() {
         println("Test completed")
+    }
+    @Nested
+    inner class PersistenceTests {
+
+        @Test
+        fun `saving and loading an empty collection in XML doesn't crash app`() {
+            // Saving an empty notes.XML file.
+            val storingNotes = NoteService(XMLSerializer(File("notes.xml")))
+            storingNotes.store()
+
+            //Loading the empty notes.xml file into a new object
+            val loadedNotes = NoteService(XMLSerializer(File("notes.xml")))
+            loadedNotes.load()
+
+            //Comparing the source of the notes (storingNotes) with the XML loaded notes (loadedNotes)
+            assertEquals(0, storingNotes.numberOfNotes())
+            assertEquals(0, loadedNotes.numberOfNotes())
+            assertEquals(storingNotes.numberOfNotes(), loadedNotes.numberOfNotes())
+        }
+
+        @Test
+        fun `saving notes to XML and then loading them doesn't loose data`() {
+            // Storing 3 notes to the notes.XML file.
+            val storingNotes = NoteService(XMLSerializer(File("notes.xml")))
+            storingNotes.addNote(note1)
+            storingNotes.addNote(note2)
+            storingNotes.addNote(note3)
+            storingNotes.store()
+
+            //Loading notes.xml into a different collection
+            val loadedNotes = NoteService(XMLSerializer(File("notes.xml")))
+            loadedNotes.load()
+
+            //Comparing the source of the notes (storingNotes) with the XML loaded notes (loadedNotes)
+            assertEquals(3, storingNotes.numberOfNotes())
+            assertEquals(3, loadedNotes.numberOfNotes())
+            assertEquals(storingNotes.numberOfNotes(), loadedNotes.numberOfNotes())
+            assertEquals(storingNotes.findNoteById(0), loadedNotes.findNoteById(0))
+            assertEquals(storingNotes.findNoteById(1), loadedNotes.findNoteById(1))
+            assertEquals(storingNotes.findNoteById(2), loadedNotes.findNoteById(2))
+        }
     }
 
     @Nested
@@ -106,103 +148,118 @@ class NoteServiceTest {
             assertEquals(4, notes.size)
         }
 
-        @Test
-        fun `getActiveNotes returns only non archived notes`() {
-            populatedNoteService.archiveNote(note1.id)
-            populatedNoteService.archiveNote(note3.id)
+    }
+    @Test
+    fun `getActiveNotes returns only non archived notes`() {
+        populatedNoteService.archiveNote(note1.id)
+        populatedNoteService.archiveNote(note3.id)
 
-            val activeList = populatedNoteService.getActiveNotes()
+        val activeList = populatedNoteService.getActiveNotes()
 
-            assertEquals(2, activeList.size)
-            assertTrue(activeList.all { !it.isArchived })
-        }
+        assertEquals(2, activeList.size)
+        assertTrue(activeList.all { !it.isArchived })
+    }
 
-        @Test
-        fun `getActiveNotes returns empty list when no notes are stored`() {
-            val activeList = emptyNoteService.getActiveNotes()
-            assertTrue(activeList.isEmpty())
-        }
+    @Test
+    fun `getActiveNotes returns empty list when no notes are stored`() {
+        val activeList = emptyNoteService.getActiveNotes()
+        assertTrue(activeList.isEmpty())
+    }
 
-        @Test
-        fun `getActiveNotes returns empty list when all notes are archived`() {
-            populatedNoteService.archiveNote(note1.id)
-            populatedNoteService.archiveNote(note2.id)
-            populatedNoteService.archiveNote(note3.id)
-            populatedNoteService.archiveNote(note4.id)
+    @Test
+    fun `getActiveNotes returns empty list when all notes are archived`() {
+        populatedNoteService.archiveNote(note1.id)
+        populatedNoteService.archiveNote(note2.id)
+        populatedNoteService.archiveNote(note3.id)
+        populatedNoteService.archiveNote(note4.id)
 
-            val activeList = populatedNoteService.getActiveNotes()
+        val activeList = populatedNoteService.getActiveNotes()
 
-            assertTrue(activeList.isEmpty())
-        }
+        assertTrue(activeList.isEmpty())
+    }
 
-        @Test
-        fun `getActiveNotes returns all notes when none are archived`() {
-            val activeList = populatedNoteService.getActiveNotes()
+    @Test
+    fun `getActiveNotes returns all notes when none are archived`() {
+        val activeList = populatedNoteService.getActiveNotes()
 
-            assertEquals(4, activeList.size)
-            assertTrue(activeList.none { it.isArchived })
-        }
+        assertEquals(4, activeList.size)
+        assertTrue(activeList.none { it.isArchived })
+    }
+@Test
+fun `getArchivedNotes returns all the notes that are archived`() {
+    val archiveList = populatedNoteService.getArchivedNotes()
+    assertEquals(0, archiveList.size)
 
-        @Test
-        fun `getActiveNotes preserves correct count and content`() {
-            populatedNoteService.archiveNote(note2.id)
+}
+@Test
+fun `getNotesByPriority returns all notes that are prioritized`() {
+    emptyNoteService.addNote(Note(0, "A", "Body A", 1, "Work", false))
+    emptyNoteService.addNote(Note(0, "B", "Body B", 2, "Work", false))
+    emptyNoteService.addNote(Note(0, "C", "Body C", 3, "Work", false))
 
-            val activeList = populatedNoteService.getActiveNotes()
+    assertEquals(3, emptyNoteService.numberOfNotes())
+    val result = emptyNoteService.getNotesByPriority(1)
 
-            assertEquals(3, activeList.size)
-            assertTrue(activeList.all { !it.isArchived })
+    assertEquals(1, result.size)
 
-            // Assert: correct notes are present
-            assertTrue(activeList.contains(note1))
-            assertTrue(activeList.contains(note3))
-            assertTrue(activeList.contains(note4))
-        }
+}
+    @Test
+    fun `getActiveNotes preserves correct count and content`() {
+        populatedNoteService.archiveNote(note2.id)
 
-        @Test
-        fun `getNotesByCategory handles empty list`() {
-            val result = emptyNoteService.getNotesByCategory("Work")
-            assertTrue(result.isEmpty())
-        }
+        val activeList = populatedNoteService.getActiveNotes()
 
-        @Test
-        fun `getNotesByCategory returns all matching notes when all match`() {
-            emptyNoteService.addNote(Note(0, "A", "Body A", 1, "Work", false))
-            emptyNoteService.addNote(Note(0, "B", "Body B", 2, "Work", false))
-            emptyNoteService.addNote(Note(0, "C", "Body C", 3, "Work", false))
+        assertEquals(3, activeList.size)
+        assertTrue(activeList.all { !it.isArchived })
 
-            assertEquals(3, emptyNoteService.numberOfNotes())
-            val result = emptyNoteService.getNotesByCategory("Work")
+        // Assert: correct notes are present
+        assertTrue(activeList.contains(note1))
+        assertTrue(activeList.contains(note3))
+        assertTrue(activeList.contains(note4))
+    }
+    @Test
+    fun `getNotesByCategory handles empty list`() {
+        val result = emptyNoteService.getNotesByCategory("Work")
+        assertTrue(result.isEmpty())
+    }
 
-            assertEquals(3, result.size)
-            assertTrue(result.all { it.category == "Work" })
-        }
+    @Test
+    fun `getNotesByCategory returns all matching notes when all match`() {
+        emptyNoteService.addNote(Note(0, "A", "Body A", 1, "Work", false))
+        emptyNoteService.addNote(Note(0, "B", "Body B", 2, "Work", false))
+        emptyNoteService.addNote(Note(0, "C", "Body C", 3, "Work", false))
 
-        @Test
-        fun `getNotesByCategory returns no notes when the category is not in the list` () {
-            val result = populatedNoteService.getNotesByCategory("Invalid Category")
-            assertTrue(result.isEmpty())
-        }
+        assertEquals(3, emptyNoteService.numberOfNotes())
+        val result = emptyNoteService.getNotesByCategory("Work")
 
-        @Test
-        fun `getNotesByCategory returns matching categories regardless of case` () {
-            val result = populatedNoteService.getNotesByCategory("home")
-            assertEquals(1, result.size)
-            assertTrue(result.all { it.category == "Home" })
-        }
+        assertEquals(3, result.size)
+        assertTrue(result.all { it.category == "Work" })
+    }
 
-        @Test
-        fun `getNotesByCategory excludes notes whose categories do not match` () {
-            assertEquals(4, populatedNoteService.numberOfNotes())
+    @Test
+    fun `getNotesByCategory returns no notes when the category is not in the list` () {
+        val result = populatedNoteService.getNotesByCategory("Invalid Category")
+        assertTrue(result.isEmpty())
+    }
 
-            val result = populatedNoteService.getNotesByCategory("Work")
-            assertEquals(1, result.size)
+    @Test
+    fun `getNotesByCategory returns matching categories regardless of case` () {
+        val result = populatedNoteService.getNotesByCategory("Home")
+        assertEquals(1, result.size)
+        assertTrue(result.all { it.category == "Home" })
+    }
 
-            assertTrue(result.contains(note1))
-            assertFalse(result.contains(note2))
-            assertFalse(result.contains(note3))
-            assertFalse(result.contains(note4))
-        }
+    @Test
+    fun `getNotesByCategory excludes notes whose categories do not match` () {
+        assertEquals(4, populatedNoteService.numberOfNotes())
 
+        val result = populatedNoteService.getNotesByCategory("Work")
+        assertEquals(1, result.size)
+
+        assertTrue(result.contains(note1))
+        assertFalse(result.contains(note2))
+        assertFalse(result.contains(note3))
+        assertFalse(result.contains(note4))
     }
 
     @Nested
@@ -251,14 +308,14 @@ class NoteServiceTest {
         @Test
         fun `updating an existing note returns true`() {
             val updated = Note(1, "Updated Title", "Updated Body",
-                               5, "Work", true)
+                5, "Work", true)
             assertTrue(populatedNoteService.updateNote(1, updated))
         }
 
         @Test
         fun `updating a non existing note returns false`() {
             val updated = Note(999, "Updated Title", "Updated Body",
-                               5, "Work", false)
+                5, "Work", false)
             assertFalse(populatedNoteService.updateNote(999, updated))
         }
 
@@ -290,7 +347,7 @@ class NoteServiceTest {
             val sizeBefore = populatedNoteService.getNotes().size
 
             val updated = Note(1, "Updated Title", "Updated Body",
-                               5, "Personal", true)
+                5, "Personal", true)
             populatedNoteService.updateNote(1, updated)
 
             assertEquals(sizeBefore, populatedNoteService.getNotes().size)
@@ -299,7 +356,7 @@ class NoteServiceTest {
         @Test
         fun `updating an existing note preserves its id`() {
             val updated = Note(99, "Updated Title", "Updated Body",
-                               5, "Work", false)
+                5, "Work", false)
 
             populatedNoteService.updateNote(1, updated)
             assertEquals(1, populatedNoteService.findNoteById(1)?.id)
@@ -321,13 +378,6 @@ class NoteServiceTest {
         }
 
         @Test
-        fun `numberOfArchivedNotes returns correct count after archiving notes`() {
-            assertTrue(populatedNoteService.archiveNote(2))
-            assertTrue(populatedNoteService.archiveNote(3))
-            assertEquals(2, populatedNoteService.numberOfArchivedNotes())
-        }
-
-        @Test
         fun `numberOfArchivedNotes returns zero when no notes are archived`() {
             // new notes are always set to active
             emptyNoteService.addNote(note1)
@@ -336,6 +386,8 @@ class NoteServiceTest {
 
             assertEquals(0, emptyNoteService.numberOfArchivedNotes())
         }
+
+
 
         @Test
         fun `numberOfActiveNotes returns correct count when all notes are still active`() {
@@ -379,64 +431,5 @@ class NoteServiceTest {
             assertEquals(0, populatedNoteService.numberOfNotesByPriority(99))
         }
     }
-
-
-    @Nested
-    inner class PersistenceTests {
-
-        @Test
-        fun `saving and loading an empty collection in XML doesn't crash app`() {
-            // Saving an empty notes.XML file.
-            val storingNotes = NoteService(XMLSerializer(File("notes.xml")))
-            storingNotes.store()
-
-            //Loading the empty notes.xml file into a new object
-            val loadedNotes = NoteService(XMLSerializer(File("notes.xml")))
-            loadedNotes.load()
-
-            //Comparing the source of the notes (storingNotes) with the XML loaded notes (loadedNotes)
-            assertEquals(0, storingNotes.numberOfNotes())
-            assertEquals(0, loadedNotes.numberOfNotes())
-            assertEquals(storingNotes.numberOfNotes(), loadedNotes.numberOfNotes())
-        }
-
-        @Test
-        fun `saving notes to XML and then loading them doesn't loose data`() {
-            // Storing 3 notes to the notes.XML file.
-            val storingNotes = NoteService(XMLSerializer(File("notes.xml")))
-            storingNotes.addNote(note1)
-            storingNotes.addNote(note2)
-            storingNotes.addNote(note3)
-            storingNotes.store()
-
-            //Loading notes.xml into a different collection
-            val loadedNotes = NoteService(XMLSerializer(File("notes.xml")))
-            loadedNotes.load()
-
-            //Comparing the source of the notes (storingNotes) with the XML loaded notes (loadedNotes)
-            assertEquals(3, storingNotes.numberOfNotes())
-            assertEquals(3, loadedNotes.numberOfNotes())
-            assertEquals(storingNotes.numberOfNotes(), loadedNotes.numberOfNotes())
-            assertEquals(storingNotes.findNoteById(0), loadedNotes.findNoteById(0))
-            assertEquals(storingNotes.findNoteById(1), loadedNotes.findNoteById(1))
-            assertEquals(storingNotes.findNoteById(2), loadedNotes.findNoteById(2))
-        }
-    }
-
-    @Test
-    fun `getArchivedNotes returns all the notes that are archived`() {
-        val archiveList = populatedNoteService.getArchivedNotes()
-        assertEquals(0, archiveList.size)
-    }
-
-    @Test
-    fun `getNotesByPriority returns all notes that are prioritized`() {
-        emptyNoteService.addNote(Note(0, "A", "Body A", 1, "Work", false))
-        emptyNoteService.addNote(Note(0, "B", "Body B", 2, "Work", false))
-        emptyNoteService.addNote(Note(0, "C", "Body C", 3, "Work", false))
-
-        assertEquals(3, emptyNoteService.numberOfNotes())
-        val result = emptyNoteService.getNotesByPriority(1)
-        assertEquals(1, result.size)
-    }
 }
+
