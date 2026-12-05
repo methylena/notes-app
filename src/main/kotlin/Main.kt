@@ -54,7 +54,6 @@ fun mainMenu(): Int {
          > |   0) Exit                      |
          > ----------------------------------
          > """.trimMargin(">"))
-    print("""hello""")
     return readNextInt("==>> ")
 }
 
