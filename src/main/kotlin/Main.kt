@@ -4,8 +4,9 @@ import service.NoteService
 import utils.readNextBoolean
 import utils.readNextInt
 import utils.readNextLine
-
-val noteService = NoteService()
+import persistence.XMLSerializer
+import java.io.File
+val noteService = NoteService(XMLSerializer(File("notes.xml")))
 private val logger = KotlinLogging.logger {}
 
 fun main(){
@@ -23,6 +24,8 @@ fun runMenu (){
             3 -> updateNote()
             4 -> deleteNote()
             0 -> logger.info { "Notes App Exiting" }
+            20 -> save()
+            21 -> load()
             else -> println("Invalid Option")
         }
     } while (input != 0)
@@ -38,6 +41,8 @@ fun mainMenu(): Int {
          > |   2) List all notes            |
          > |   3) Update a note             |
          > |   4) Delete a note             |
+         > |   20) Save a note              | 
+         > |   21) Load a note              | 
          > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
@@ -53,6 +58,7 @@ fun addNote(){
 
     noteService.addNote(
         Note(0, title, body, priority, category, false)
+
     )
 
     println("Note added")
@@ -88,5 +94,21 @@ fun deleteNote() {
         println("Not found")
     }
 }
+fun save() {
+    try {
+        noteService.store()
+    } catch (e: Exception) {
+        System.err.println("Error writing to file: $e")
+    }
+}
+
+fun load() {
+    try {
+        noteService.load()
+    } catch (e: Exception) {
+        System.err.println("Error reading from file: $e")
+    }
+}
+
 
 
