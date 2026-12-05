@@ -8,7 +8,7 @@ class JSONSerializer(private val file: File) : Serializer {
     private val mapper = ObjectMapper()
 
     override fun write(obj: Any?) {
-        mapper.writeValue(file, obj)
+        mapper.writerWithDefaultPrettyPrinter().writeValue(file, obj)
     }
 
     override fun <T> read(classType: Class<T>): T {
