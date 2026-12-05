@@ -6,7 +6,6 @@ import persistence.Serializer
 class NoteService(serializerType: Serializer){
 
     private var serializer: Serializer = serializerType
-
     private var notes = ArrayList<Note>()
     private var lastId = 0
     private fun getId(): Int = lastId++
@@ -52,18 +51,60 @@ class NoteService(serializerType: Serializer){
     fun numberOfNotes(): Int {
         return notes.size
     }
-
-    fun numberOfArchivedNotes(): Int {
-        var count = 0
+    fun getActiveNotes(): List<Note> {
+        val result = ArrayList<Note>()
 
         for (note in notes) {
-            if (note.isArchived) {
-                count++
+            if (!note.isArchived) {
+                result.add(note)
             }
         }
 
-        return count
+        return result
     }
+    fun getArchivedNotes(): List<Note> {
+        val result = ArrayList<Note>()
+
+        for (note in notes) {
+            if (note.isArchived) {
+                result.add(note)
+            }
+        }
+
+        return result
+    }
+    fun getNotesByCategory(category: String): List<Note> {
+        val result = ArrayList<Note>()
+
+        for (note in notes) {
+            if (note.category.equals(category, ignoreCase = true)) {
+                result.add(note)
+            }
+        }
+
+        return result
+    }
+fun getNotesByPriority(priority: Int): List<Note> {
+    val result = ArrayList<Note>()
+    for (note in notes) {
+        if (note.priority.equals(priority)) {
+            result.add(note)
+        }
+        }
+    return result
+    }
+
+fun numberOfArchivedNotes(): Int {
+    var count = 0
+
+    for (note in notes) {
+        if (note.isArchived) {
+            count++
+        }
+    }
+
+    return count
+}
 
     fun numberOfActiveNotes(): Int {
         var count = 0
@@ -100,55 +141,6 @@ class NoteService(serializerType: Serializer){
 
         return count
     }
-
-    fun getActiveNotes(): List<Note> {
-        val result = ArrayList<Note>()
-
-        for (note in notes) {
-            if (!note.isArchived) {
-                result.add(note)
-            }
-        }
-
-        return result
-    }
-
-    fun getArchivedNotes(): List<Note> {
-        val result = ArrayList<Note>()
-
-        for (note in notes) {
-            if (note.isArchived) {
-                result.add(note)
-            }
-        }
-
-        return result
-    }
-
-    fun getNotesByCategory(category: String): List<Note> {
-        val result = ArrayList<Note>()
-
-        for (note in notes) {
-            if (note.category.equals(category, ignoreCase = true)) {
-                result.add(note)
-            }
-        }
-
-        return result
-    }
-
-    fun getNotesByPriority(priority: Int): List<Note> {
-        val result = ArrayList<Note>()
-
-        for (note in notes) {
-            if (note.priority == priority) {
-                result.add(note)
-            }
-        }
-
-        return result
-    }
-
     fun load() {
         val array = serializer.read(Array<Note>::class.java)
         notes = array.toCollection(ArrayList())
@@ -158,4 +150,6 @@ class NoteService(serializerType: Serializer){
     fun store() {
         serializer.write(notes)
     }
+
 }
+

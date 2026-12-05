@@ -1,9 +1,9 @@
 package persistence
 
-import tools.jackson.databind.SerializationFeature
 import tools.jackson.dataformat.xml.XmlMapper
 import tools.jackson.module.kotlin.kotlinModule
 import java.io.File
+
 
 class XMLSerializer(private val file: File) : Serializer {
 
