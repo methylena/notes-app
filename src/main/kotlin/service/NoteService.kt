@@ -101,32 +101,23 @@ class NoteService(serializerType: Serializer){
         return count
     }
 
-    fun getActiveNotes(): List<Note> {
-        val result = ArrayList<Note>()
+fun numberOfArchivedNotes(): Int {
+    return notes.stream()
+        .filter{note: Note -> note.isArchived}
+        .count()
+        .toInt()
+}
 
-        for (note in notes) {
-            if (!note.isArchived) {
-                result.add(note)
-            }
-        }
-
-        return result
+    fun numberOfActiveNotes(): Int {
+        return notes.stream()
+            .filter{note: Note -> !note.isArchived}
+            .count()
+            .toInt()
     }
 
-    fun getArchivedNotes(): List<Note> {
-        val result = ArrayList<Note>()
 
-        for (note in notes) {
-            if (note.isArchived) {
-                result.add(note)
-            }
-        }
-
-        return result
-    }
-
-    fun getNotesByCategory(category: String): List<Note> {
-        val result = ArrayList<Note>()
+    fun numberOfNotesByCategory(category: String): Int {
+        var count = 0
 
         for (note in notes) {
             if (note.category.equals(category, ignoreCase = true)) {
@@ -137,16 +128,11 @@ class NoteService(serializerType: Serializer){
         return result
     }
 
-    fun getNotesByPriority(priority: Int): List<Note> {
-        val result = ArrayList<Note>()
-
-        for (note in notes) {
-            if (note.priority == priority) {
-                result.add(note)
-            }
-        }
-
-        return result
+    fun numberOfNotesByPriority(priority: Int): Int {
+       return notes.stream()
+           .filter{note: Note -> note.priority.equals(priority)}
+           .count()
+           .toInt()
     }
 
     fun load() {
