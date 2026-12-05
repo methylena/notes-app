@@ -95,28 +95,19 @@ fun getNotesByPriority(priority: Int): List<Note> {
     }
 
 fun numberOfArchivedNotes(): Int {
-    var count = 0
-
-    for (note in notes) {
-        if (note.isArchived) {
-            count++
-        }
-    }
-
-    return count
+    return notes.stream()
+        .filter{note: Note -> note.isArchived}
+        .count()
+        .toInt()
 }
 
     fun numberOfActiveNotes(): Int {
-        var count = 0
-
-        for (note in notes) {
-            if (!note.isArchived) {
-                count++
-            }
-        }
-
-        return count
+        return notes.stream()
+            .filter{note: Note -> !note.isArchived}
+            .count()
+            .toInt()
     }
+
 
     fun numberOfNotesByCategory(category: String): Int {
         var count = 0
@@ -131,15 +122,10 @@ fun numberOfArchivedNotes(): Int {
     }
 
     fun numberOfNotesByPriority(priority: Int): Int {
-        var count = 0
-
-        for (note in notes) {
-            if (note.priority == priority) {
-                count++
-            }
-        }
-
-        return count
+       return notes.stream()
+           .filter{note: Note -> note.priority.equals(priority)}
+           .count()
+           .toInt()
     }
     fun load() {
         val array = serializer.read(Array<Note>::class.java)
