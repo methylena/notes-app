@@ -380,6 +380,54 @@ class NoteServiceTest {
         }
     }
 
+    @Nested
+    inner class SearchMethods {
+
+        @Test
+        fun `searchNotesByContent returns notes containing search text in title`() {
+            val result = populatedNoteService.searchNotesByContent("Test1")
+            assertEquals(1, result.size)
+            assertTrue(result.contains(note1))
+        }
+
+        @Test
+        fun `searchNotesByContent returns notes containing search text in body`() {
+            val result = populatedNoteService.searchNotesByContent("Body2")
+            assertEquals(1, result.size)
+            assertTrue(result.contains(note2))
+        }
+
+        @Test
+        fun `searchNotesByContent is case insensitive`() {
+            val result = populatedNoteService.searchNotesByContent("test1")
+            assertEquals(1, result.size)
+            assertTrue(result.contains(note1))
+        }
+
+        @Test
+        fun `searchNotesByContent returns multiple matching notes`() {
+            val result = populatedNoteService.searchNotesByContent("Test")
+            assertEquals(4, result.size)
+            assertTrue(result.containsAll(listOf(note1, note2, note3, note4)))
+        }
+
+        @Test
+        fun `searchNotesByContent finds partial match in body`() {
+            val result = populatedNoteService.searchNotesByContent("ody3")
+            assertEquals(1, result.size)
+            assertTrue(result.contains(note3))
+        }
+
+        @Test
+        fun `searchNotesByContent returns empty list when no notes match`() {
+            assertTrue(populatedNoteService.searchNotesByContent("xyz").isEmpty())
+        }
+
+        @Test
+        fun `searchNotesByContent returns empty list when service is empty`() {
+            assertTrue(emptyNoteService.searchNotesByContent("Test").isEmpty())
+        }
+    }
 
     @Nested
     inner class PersistenceTests {
