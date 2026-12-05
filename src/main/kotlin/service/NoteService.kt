@@ -89,7 +89,7 @@ class NoteService(serializerType: Serializer){
 
     fun getActiveNotes(): List<Note> =
             notes.stream()
-                .filter { it.!isArchived }
+                .filter { !it.isArchived }
                 .toList()
 
 
@@ -122,6 +122,12 @@ class NoteService(serializerType: Serializer){
 
         return result
     }
+
+    fun searchNotesByContent(content: String): List<Note> =
+        notes.stream()
+            .filter { note -> note.title.contains(content, ignoreCase = true)
+                    || note.body.contains(content, ignoreCase = true) }
+            .toList()
 
     fun load() {
         val array = serializer.read(Array<Note>::class.java)
